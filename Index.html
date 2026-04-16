@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T-Transport PRO</title><style>
+body{font-family:Arial;margin:0;background:#eef2f7}
+header{background:#0a3d62;color:white;padding:20px;text-align:center}
+section{padding:20px}
+.btn{background:#1e5aa8;color:white;padding:12px;border:none;width:100%;border-radius:8px;font-weight:bold;margin-top:10px}
+input,select{width:100%;padding:10px;margin:5px 0;border-radius:6px;border:1px solid #ccc}
+.hidden{display:none}
+h2{color:#0a3d62}
+.card{background:white;padding:15px;border-radius:10px;margin:10px 0}
+</style></head><body><header>
+<h1>🚐 T-Transport</h1>
+<p>Voyagez en toute sécurité, rapidité et confort</p>
+</header><section>
+<h2>🧍 Réservation Client</h2><form onsubmit="goToPage2(event)">
+<input type="text" id="nom" placeholder="Nom complet" required>
+<input type="tel" id="numeroTel" placeholder="Numéro (9 chiffres)" required><select id="trajet" onchange="changerTrajet()">
+<option value="aller">UGB→Bambey→Fatick→Mbour</option>
+<option value="retour">Mbour→Fatick→Bambey→ UGB</option>
+</select><label>📅 Choisir date & depart :</label> <select id="dateSelect">
+  
+<option>2026-04-02 à 4:00</option>
+<option>2026-04-03 à 4:00</option>
+
+</select><div id="allerBox">
+<select id="pointAller">
+<option>Village L</option>
+<option>Village J</option>
+<option>Village K</option>
+<option>Village N</option>
+<option>Village O</option>
+<option>Village Q</option>
+<option>Village P</option>
+<option>Portail</option>
+<option>Garoutiere</option>
+</select>
+
+</div><div id="retourBox" class="hidden">
+<select id="pointRetour">
+<option>Mbour/Keur Balla</option>
+<option>Sandiara</option>
+<option>Thiadiaye</option>
+<option>Diosmone</option>
+<option>Garage Mbambara</option>
+<option>Tattaguine</option>
+<option>Keur Martin</option>
+<option>Diouroup</option>
+<option>Ndiogolor</option>
+<option>Fatick</option>
+<option>Niakhare</option>
+<option>Bambay</option>
+</select>
+
+</div><button class="btn">Continuer</button>
+
+</form>
+</section><section id="page2" class="hidden">
+<h2>✅ Confirmation</h2>
+<p id="resume"></p><button class="btn" onclick="confirmer()">📩 Confirmer réservation</button> <button class="btn" onclick="payer()">💳 Payer (Wave / OM)</button>
+
+<p>📞 Aide : 766981395 / 770549018</p>
+</section><!-- FIREBASE --><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCH9bBqBaMcxfHC1ftDdvyZijVlHEL4Wgw",
+  authDomain: "t-transport-58dc8.firebaseapp.com",
+  projectId: "t-transport-58dc8",
+  storageBucket: "t-transport-58dc8.firebasestorage.app",
+  messagingSenderId: "361542355227",
+  appId: "1:361542355227:web:55ab8b5c6ff06ba6946bbe",
+  measurementId: "G-L2BVR4NDXK"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentClient = null;
+
+function changerTrajet(){
+let t = document.getElementById("trajet").value;
+
+document.getElementById("allerBox").classList.add("hidden");
+document.getElementById("retourBox").classList.add("hidden");
+
+if(t === "aller"){
+document.getElementById("allerBox").classList.remove("hidden");
+}else{
+document.getElementById("retourBox").classList.remove("hidden");
+}
+}
+
+function goToPage2(e){
+e.preventDefault();
+
+let numero = document.getElementById("numeroTel").value;
+
+if(!/^\d{9}$/.test(numero)){
+alert("❌ Numéro invalide (9 chiffres)");
+return;
+}
+
+currentClient = {
+nom: document.getElementById("nom").value,
+numero: numero,
+trajet: document.getElementById("trajet").value,
+date: document.getElementById("dateSelect").value,
+point: document.getElementById("trajet").value === "aller"
+? document.getElementById("pointAller").value
+: document.getElementById("pointRetour").value
+};
+
+document.getElementById("resume").innerText =
+`Nom: ${currentClient.nom}\nTéléphone: ${currentClient.numero}\nDate: ${currentClient.date}\nPoint: ${currentClient.point}`;
+
+document.getElementById("page2").classList.remove("hidden");
+}
+
+function confirmer(){
+console.log("📡 Envoi vers Firebase...");
+db.collection("clients").add(currentClient)
+.then(() => {
+console.log("✅ Données envoyées");
+let msg = `🚐 Nouvelle réservation T-Transport
+Nom: ${currentClient.nom}
+Téléphone: ${currentClient.numero}
+Date: ${currentClient.date}
+Point: ${currentClient.point}
+Trajet: ${currentClient.trajet}`;
+
+let url = `https://wa.me/221770549018?text=${encodeURIComponent(msg)}`;
+window.open(url);
+
+alert("✅ Réservation enregistrée");
+})
+.catch((error) => {
+console.log("❌ ERREUR:", error);
+alert("Erreur Firebase: " + error.message);
+});
+}
+function payer(){
+alert("Envoyer paiement au 770549018 (Wave / OM)");
+}
+
+</script>
+</body>
+</html>
